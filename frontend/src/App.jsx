@@ -1,12 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import CandidateForm from './components/CandidateForm';
 import JobMatchForm from './components/JobMatchForm';
 import CandidateList from './components/CandidateList';
-import { Users, Briefcase } from 'lucide-react';
+import ChatBot from './components/ChatBot';
+import { Users, Briefcase, BotMessageSquare } from 'lucide-react';
+
+const API_URL = 'http://localhost:5000/api';
 
 function App() {
   const [activeTab, setActiveTab] = useState('match');
   const [shortlistedCandidates, setShortlistedCandidates] = useState([]);
+  const [allCandidates, setAllCandidates] = useState([]);
+
+  const fetchCandidates = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/candidates`);
+      setAllCandidates(response.data);
+    } catch (err) {
+      console.error('Error fetching candidates:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchCandidates();
+  }, []);
 
   return (
     <div className="app-container">
@@ -33,13 +51,20 @@ function App() {
                 <Users size={18} style={{ marginBottom: '-3px', marginRight: '5px', display: 'inline' }} />
                 Add Talent
               </div>
+              <div 
+                className={`tab ${activeTab === 'chat' ? 'active' : ''}`}
+                onClick={() => setActiveTab('chat')}
+              >
+                <BotMessageSquare size={18} style={{ marginBottom: '-3px', marginRight: '5px', display: 'inline' }} />
+                AI Assistant
+              </div>
             </div>
 
             {activeTab === 'add' ? (
-              <CandidateForm />
-            ) : (
+              <CandidateForm onCandidateAdded={fetchCandidates} />
+            ) : activeTab === 'match' ? (
               <JobMatchForm onShortlist={setShortlistedCandidates} />
-            )}
+            ) : null}
           </div>
         </aside>
 
@@ -47,14 +72,11 @@ function App() {
           {activeTab === 'match' && (
             <CandidateList candidates={shortlistedCandidates} />
           )}
+          {activeTab === 'chat' && (
+            <ChatBot />
+          )}
           {activeTab === 'add' && (
-            <div className="card" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <div style={{ textAlign: 'center', color: 'var(--text-muted)' }}>
-                <Users size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
-                <h2>Candidate Management</h2>
-                <p>Fill out the form to add a new candidate to the database.</p>
-              </div>
-            </div>
+            <CandidateList candidates={allCandidates} isAll={true} />
           )}
         </main>
       </div>

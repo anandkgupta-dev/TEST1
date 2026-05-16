@@ -1,14 +1,14 @@
 import { User, Mail, Award, BrainCircuit } from 'lucide-react';
 
-const CandidateList = ({ candidates }) => {
+const CandidateList = ({ candidates, isAll = false }) => {
   if (!candidates || candidates.length === 0) {
     return (
       <div className="card" style={{ textAlign: 'center', padding: '4rem 2rem' }}>
         <div style={{ display: 'inline-flex', padding: '1.5rem', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '50%', marginBottom: '1.5rem' }}>
           <SearchIcon />
         </div>
-        <h2>No Candidates Matched Yet</h2>
-        <p>Enter your job requirements in the sidebar and hit "Find Matches" to see results here.</p>
+        <h2>{isAll ? "No Candidates Found" : "No Candidates Matched Yet"}</h2>
+        <p>{isAll ? "Add some candidates to your database first." : "Enter your job requirements in the sidebar and hit \"Find Matches\" to see results here."}</p>
       </div>
     );
   }
@@ -17,7 +17,7 @@ const CandidateList = ({ candidates }) => {
     <div>
       <h2 style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '2rem' }}>
         <Award className="text-primary" />
-        Shortlisted Candidates
+        {isAll ? "All Candidates" : "Shortlisted Candidates"}
       </h2>
       
       <div className="candidate-grid">
@@ -34,12 +34,14 @@ const CandidateList = ({ candidates }) => {
                 </div>
               </div>
               
-              <div 
-                className="score-badge" 
-                style={{ '--score': `${candidate.matchScore || 0}%` }}
-              >
-                <span>{Math.round(candidate.matchScore || 0)}</span>
-              </div>
+              {!isAll && (
+                <div 
+                  className="score-badge" 
+                  style={{ '--score': `${candidate.matchScore || 0}%` }}
+                >
+                  <span>{Math.round(candidate.matchScore || 0)}</span>
+                </div>
+              )}
             </div>
 
             <div style={{ margin: '1rem 0' }}>
@@ -62,7 +64,7 @@ const CandidateList = ({ candidates }) => {
               </div>
             </div>
 
-            {candidate.aiRecommendation && (
+            {!isAll && candidate.aiRecommendation && (
               <div className="ai-recommendation" style={{ marginTop: 'auto' }}>
                 <h4><BrainCircuit size={14} /> AI Insight</h4>
                 {candidate.aiRecommendation}

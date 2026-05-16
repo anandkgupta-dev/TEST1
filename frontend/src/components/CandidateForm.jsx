@@ -4,7 +4,7 @@ import { UserPlus, CheckCircle } from 'lucide-react';
 
 const API_URL = 'http://localhost:5000/api';
 
-const CandidateForm = () => {
+const CandidateForm = ({ onCandidateAdded }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -32,6 +32,7 @@ const CandidateForm = () => {
       await axios.post(`${API_URL}/candidates`, payload);
       setStatus('success');
       setFormData({ name: '', email: '', skills: '', experience: '', projectsBio: '' });
+      if (onCandidateAdded) onCandidateAdded();
       
       setTimeout(() => setStatus(null), 3000);
     } catch (err) {
